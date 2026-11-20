@@ -11,7 +11,7 @@ import os
 import json
 from datetime import datetime
 
-from app.models.database import init_db, get_db_connection
+from app.models.database import init_db, get_db_connection, insert_and_get_id
 from app.models.schemas import *
 from app.utils.auth import create_access_token, hash_password, verify_password, verify_token, get_user_from_token
 from app.services.nlp_service import NLPService
@@ -87,7 +87,7 @@ def validate_assessment_responses(responses: list, expected_count: int, assessme
 
 def create_safety_notifications(cursor, student_user_id: int, title: str, message: str) -> None:
     cursor.execute(
-        "SELECT id FROM users WHERE role IN (?, ?) AND is_active = 1",
+        "SELECT id FROM users WHERE role IN (?, ?) AND is_active = TRUE",
         (UserRole.COUNSELOR, UserRole.ADMIN)
     )
     for recipient in cursor.fetchall():
@@ -118,12 +118,10 @@ async def register(user: UserCreate):
         pwd_hash = hash_password(user.password)
         
         # Create user
-        cursor.execute("""
+        user_id = insert_and_get_id(cursor, """
             INSERT INTO users (username, email, password_hash, role, first_name, last_name)
             VALUES (?, ?, ?, ?, ?, ?)
         """, (user.username, user.email, pwd_hash, user.role, user.first_name, user.last_name))
-        
-        user_id = cursor.lastrowid
         conn.commit()
         
         # If student, create profile
@@ -559,7 +557,7 @@ async def get_available_counselors(current_user: dict = Depends(get_current_user
                    cp.office_location, cp.availability_hours
             FROM users u
             LEFT JOIN counselor_profiles cp ON cp.user_id = u.id
-            WHERE u.role = ? AND u.is_active = 1
+            WHERE u.role = ? AND u.is_active = TRUE
             ORDER BY u.first_name, u.last_name
         """, (UserRole.COUNSELOR,))
         return [dict(row) for row in cursor.fetchall()]
@@ -583,13 +581,13 @@ async def create_counseling_session(
     cursor = conn.cursor()
     try:
         cursor.execute(
-            "SELECT id FROM users WHERE id = ? AND role = ? AND is_active = 1",
+            "SELECT id FROM users WHERE id = ? AND role = ? AND is_active = TRUE",
             (session.counselor_id, UserRole.COUNSELOR)
         )
         if not cursor.fetchone():
             raise HTTPException(status_code=404, detail="Counselor not found")
 
-        cursor.execute("""
+        session_id = insert_and_get_id(cursor, """
             INSERT INTO counseling_sessions
             (student_id, counselor_id, session_date, duration_minutes, status)
             VALUES (?, ?, ?, ?, 'scheduled')
@@ -597,7 +595,6 @@ async def create_counseling_session(
             current_user['id'], session.counselor_id,
             session.session_date.isoformat(), session.duration_minutes
         ))
-        session_id = cursor.lastrowid
         conn.commit()
         return {"id": session_id, "message": "Counseling session requested successfully"}
     except HTTPException:
@@ -766,7 +763,7 @@ async def admin_dashboard(current_user: dict = Depends(get_current_user)):
             FROM counseling_sessions cs
             JOIN users us ON cs.student_id = us.id
             JOIN users uc ON cs.counselor_id = uc.id
-            WHERE cs.status = 'scheduled' AND cs.session_date > datetime('now')
+            WHERE cs.status = 'scheduled' AND cs.session_date > CURRENT_TIMESTAMP
             ORDER BY cs.session_date LIMIT 10
         """)
         upcoming_sessions = [dict(row) for row in cursor.fetchall()]

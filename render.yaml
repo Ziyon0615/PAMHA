@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: pamha-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn --app-dir backend app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - backend/**
+        - requirements.txt
+        - .python-version
+        - render.yaml
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_URL_UNPOOLED
+        sync: false
+      - key: MENTAL_HEALTH_SECRET_KEY
+        generateValue: true
+      - key: MENTAL_HEALTH_ALLOWED_ORIGINS
+        sync: false

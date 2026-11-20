@@ -92,6 +92,55 @@ python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 Open `http://localhost:8000`. The FastAPI application serves both the API and frontend, so a second frontend server is not needed.
 
+## ☁️ Production Deployment
+
+The production architecture is split across three services:
+
+- **Vercel** serves the static frontend from the `frontend` root directory.
+- **Render** runs the FastAPI backend using the repository's `render.yaml` Blueprint.
+- **Neon** provides persistent PostgreSQL storage.
+
+### 1. Neon
+
+Create a Neon project and copy both connection strings:
+
+- Pooled connection string → `DATABASE_URL` (normal application requests)
+- Direct connection string → `DATABASE_URL_UNPOOLED` (schema migration)
+
+Do not commit either value.
+
+### 2. Render backend
+
+Create a Blueprint from this repository. Render reads `render.yaml`. During initial setup, provide:
+
+```text
+DATABASE_URL=<Neon pooled connection string>
+DATABASE_URL_UNPOOLED=<Neon direct connection string>
+MENTAL_HEALTH_ALLOWED_ORIGINS=https://your-vercel-project.vercel.app
+```
+
+Render generates `MENTAL_HEALTH_SECRET_KEY`. Application startup creates the Neon schema before accepting requests, which also works on Render's free web-service plan. After deployment, verify:
+
+```text
+https://your-render-service.onrender.com/api/health
+```
+
+Create the first hosted administrator from a Render Shell:
+
+```bash
+python backend/provision_user.py --role admin --username admin --email admin@example.edu --first-name System --last-name Administrator
+```
+
+### 3. Vercel frontend
+
+Import the same repository into Vercel and set the project **Root Directory** to `frontend`. Add this build-time environment variable for Production and Preview:
+
+```text
+BACKEND_API_URL=https://your-render-service.onrender.com
+```
+
+The Vercel build writes the Render API address into the generated frontend configuration. Redeploy after changing the variable.
+
 ## ✅ Smoke Test
 
 The isolated smoke test uses a temporary database and never changes the normal application database:
@@ -202,8 +251,10 @@ $env:MENTAL_HEALTH_ALLOWED_ORIGINS = "http://localhost:8000,http://127.0.0.1:800
 $env:MENTAL_HEALTH_DB_PATH = "C:\path\to\mental_health.db"
 ```
 
-### Database Path
-Default: `backend/mental_health.db`
+### Database
+
+- Local default: `backend/mental_health.db` (SQLite)
+- Hosted: `DATABASE_URL` and `DATABASE_URL_UNPOOLED` (Neon PostgreSQL)
 
 ### API Base URL (Frontend)
 The frontend uses the same origin:

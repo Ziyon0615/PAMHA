@@ -8,7 +8,7 @@ import sys
 
 from pydantic import ValidationError
 
-from app.models.database import get_db_connection, init_db
+from app.models.database import get_db_connection, init_db, insert_and_get_id
 from app.models.schemas import UserBase, UserRole
 from app.utils.auth import hash_password
 
@@ -77,7 +77,8 @@ def main() -> int:
             print("Error: that username or email already exists", file=sys.stderr)
             return 1
 
-        cursor.execute(
+        user_id = insert_and_get_id(
+            cursor,
             """
             INSERT INTO users (username, email, password_hash, role, first_name, last_name)
             VALUES (?, ?, ?, ?, ?, ?)
@@ -91,7 +92,6 @@ def main() -> int:
                 validated_user.last_name,
             ),
         )
-        user_id = cursor.lastrowid
 
         if validated_user.role == UserRole.COUNSELOR:
             cursor.execute("INSERT INTO counselor_profiles (user_id) VALUES (?)", (user_id,))

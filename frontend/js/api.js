@@ -1,7 +1,7 @@
 /* API Service Module */
 
 // Use relative path so it works with any host/port
-const API_BASE_URL = '/api';
+const API_BASE_URL = window.MENTAL_HEALTH_API_URL || '/api';
 
 class ApiService {
     constructor() {

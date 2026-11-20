@@ -32,4 +32,5 @@ Thumbs.db
 *.log
 coverage.xml
 htmlcov/
+frontend/dist/
 
