@@ -66,12 +66,37 @@ def get_current_user(authorization: str = Header(None)) -> dict:
         if scheme.lower() != "bearer":
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid auth scheme")
         
-        user = get_user_from_token(token)
-        if not user:
+        token_user = get_user_from_token(token)
+        if not token_user:
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
-        return user
+
+        conn = get_db_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id, username, role, is_active FROM users WHERE id = ?",
+                (token_user['id'],)
+            )
+            user = cursor.fetchone()
+        finally:
+            conn.close()
+
+        if not user or not bool(user['is_active']):
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Account is inactive")
+
+        return {
+            "id": user['id'],
+            "username": user['username'],
+            "role": user['role']
+        }
+    except HTTPException:
+        raise
     except Exception:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token")
+
+def require_student(current_user: dict) -> None:
+    if current_user['role'] != UserRole.STUDENT:
+        raise HTTPException(status_code=403, detail="Assessments are available to students only")
 
 def validate_assessment_responses(responses: list, expected_count: int, assessment_name: str) -> None:
     if len(responses) != expected_count:
@@ -148,11 +173,17 @@ async def login(login_data: UserLogin):
     cursor = conn.cursor()
     
     try:
-        cursor.execute("SELECT id, username, role, password_hash FROM users WHERE username = ?", (login_data.username,))
+        cursor.execute(
+            "SELECT id, username, role, password_hash, is_active FROM users WHERE username = ?",
+            (login_data.username,)
+        )
         user = cursor.fetchone()
         
         if not user or not verify_password(login_data.password, user['password_hash']):
             raise HTTPException(status_code=401, detail="Invalid credentials")
+
+        if not bool(user['is_active']):
+            raise HTTPException(status_code=403, detail="This account has been deactivated. Contact an administrator.")
         
         # Create token
         token_data = {
@@ -313,6 +344,7 @@ async def get_chat_history(session_id: str = None, current_user: dict = Depends(
 @app.post("/api/assessments/phq-9", response_model=dict)
 async def submit_phq9(responses: list = Body(...), current_user: dict = Depends(get_current_user)):
     """Submit PHQ-9 depression screening assessment."""
+    require_student(current_user)
     validate_assessment_responses(responses, 9, "PHQ-9")
     
     score, severity, recommendation = MentalHealthPredictionService.assess_phq_9(responses)
@@ -361,6 +393,7 @@ async def submit_phq9(responses: list = Body(...), current_user: dict = Depends(
 @app.post("/api/assessments/gad-7", response_model=dict)
 async def submit_gad7(responses: list = Body(...), current_user: dict = Depends(get_current_user)):
     """Submit GAD-7 anxiety screening assessment."""
+    require_student(current_user)
     validate_assessment_responses(responses, 7, "GAD-7")
     
     score, severity, recommendation = MentalHealthPredictionService.assess_gad_7(responses)
@@ -395,6 +428,7 @@ async def submit_gad7(responses: list = Body(...), current_user: dict = Depends(
 @app.post("/api/assessments/dass-21", response_model=dict)
 async def submit_dass21(responses: list = Body(...), current_user: dict = Depends(get_current_user)):
     """Submit DASS-21 depression, anxiety, and stress screening assessment."""
+    require_student(current_user)
     validate_assessment_responses(responses, 21, "DASS-21")
     scores, overall_severity, recommendation = MentalHealthPredictionService.assess_dass_21(responses)
 
@@ -446,6 +480,7 @@ async def submit_dass21(responses: list = Body(...), current_user: dict = Depend
 @app.get("/api/assessments/history", response_model=list)
 async def get_assessment_history(current_user: dict = Depends(get_current_user)):
     """Get user's assessment history."""
+    require_student(current_user)
     conn = get_db_connection()
     cursor = conn.cursor()
     
@@ -725,6 +760,82 @@ async def get_student_predictions(student_id: int, current_user: dict = Depends(
         conn.close()
 
 # ============= ADMIN ROUTES =============
+
+@app.get("/api/admin/users", response_model=list)
+async def list_users(current_user: dict = Depends(get_current_user)):
+    """List every user account for administrator account management."""
+    if current_user['role'] != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Only admins can access this")
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("""
+            SELECT id, username, email, first_name, last_name, role, is_active, created_at
+            FROM users
+            ORDER BY
+                CASE role
+                    WHEN 'admin' THEN 1
+                    WHEN 'counselor' THEN 2
+                    WHEN 'teacher' THEN 3
+                    ELSE 4
+                END,
+                last_name,
+                first_name,
+                username
+        """)
+        users = []
+        for row in cursor.fetchall():
+            user = dict(row)
+            user['is_active'] = bool(user['is_active'])
+            user['is_current'] = user['id'] == current_user['id']
+            users.append(user)
+        return users
+    finally:
+        conn.close()
+
+@app.put("/api/admin/users/{user_id}/status", response_model=dict)
+async def update_user_status(
+    user_id: int,
+    status_update: dict,
+    current_user: dict = Depends(get_current_user)
+):
+    """Activate or deactivate a user account."""
+    if current_user['role'] != UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Only admins can access this")
+
+    is_active = status_update.get('is_active')
+    if not isinstance(is_active, bool):
+        raise HTTPException(status_code=400, detail="is_active must be true or false")
+    if user_id == current_user['id'] and not is_active:
+        raise HTTPException(status_code=400, detail="You cannot deactivate your own account")
+
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    try:
+        cursor.execute("SELECT id, username, is_active FROM users WHERE id = ?", (user_id,))
+        user = cursor.fetchone()
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        cursor.execute(
+            "UPDATE users SET is_active = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+            (is_active, user_id)
+        )
+        conn.commit()
+        return {
+            "id": user_id,
+            "username": user['username'],
+            "is_active": is_active,
+            "message": f"Account {'activated' if is_active else 'deactivated'} successfully"
+        }
+    except HTTPException:
+        raise
+    except Exception as error:
+        conn.rollback()
+        raise HTTPException(status_code=500, detail=str(error))
+    finally:
+        conn.close()
 
 @app.get("/api/admin/dashboard", response_model=dict)
 async def admin_dashboard(current_user: dict = Depends(get_current_user)):

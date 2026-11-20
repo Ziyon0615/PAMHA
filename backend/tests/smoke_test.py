@@ -200,9 +200,37 @@ def main() -> int:
             status, admin_login = request(base_url, "POST", "/api/auth/login", {"username": "smoke_admin", "password": "StrongPass1"})
             admin_token = admin_login["access_token"]
             expect(status == 200, "admin login")
+            expect(request(base_url, "POST", "/api/assessments/gad-7", [1] * 7, admin_token)[0] == 403, "admin assessment access blocked")
             status, dashboard = request(base_url, "GET", "/api/admin/dashboard", token=admin_token)
             expect(status == 200 and dashboard["total_students"] == 1, "admin dashboard")
             expect(request(base_url, "GET", "/api/admin/reports?report_type=mental_health_overview", token=admin_token)[0] == 200, "admin report")
+
+            status, users = request(base_url, "GET", "/api/admin/users", token=admin_token)
+            expect(status == 200 and len(users) == 3, "admin user account list")
+            admin_user = next(user for user in users if user["username"] == "smoke_admin")
+            student_user = next(user for user in users if user["username"] == "smoke_student")
+            expect(admin_user["is_current"] is True, "current admin identified")
+            expect(
+                request(base_url, "PUT", f"/api/admin/users/{admin_user['id']}/status", {"is_active": False}, admin_token)[0] == 400,
+                "admin self-deactivation blocked",
+            )
+            expect(
+                request(base_url, "PUT", f"/api/admin/users/{student_user['id']}/status", {"is_active": False}, admin_token)[0] == 200,
+                "admin deactivates student account",
+            )
+            expect(request(base_url, "GET", "/api/users/profile", token=student_token)[0] == 401, "deactivation invalidates active session")
+            expect(
+                request(base_url, "POST", "/api/auth/login", {"username": "smoke_student", "password": "StrongPass1"})[0] == 403,
+                "deactivated account login blocked",
+            )
+            expect(
+                request(base_url, "PUT", f"/api/admin/users/{student_user['id']}/status", {"is_active": True}, admin_token)[0] == 200,
+                "admin reactivates student account",
+            )
+            expect(
+                request(base_url, "POST", "/api/auth/login", {"username": "smoke_student", "password": "StrongPass1"})[0] == 200,
+                "reactivated account can login",
+            )
 
             print("\nSMOKE TEST PASSED")
             return 0

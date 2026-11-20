@@ -77,6 +77,12 @@ const ASSESSMENTS = {
 };
 
 function startAssessment(assessmentType) {
+    if (!isStudent()) {
+        showNotification('Assessments are available to student accounts only.', 'error');
+        showPage('dashboard');
+        return;
+    }
+
     const assessment = ASSESSMENTS[assessmentType];
     
     if (!assessment) {
@@ -103,22 +109,24 @@ function startAssessment(assessmentType) {
 
     // Create question inputs
     assessment.questions.forEach((question, index) => {
-        const questionDiv = document.createElement('div');
-        questionDiv.className = 'form-group';
-        
-        let optionsHTML = `<label>${index + 1}. ${question}</label>`;
-        
+        const questionFieldset = document.createElement('fieldset');
+        questionFieldset.className = 'assessment-question';
+
+        let optionsHTML = `<legend><span class="question-number">${index + 1}</span>${question}</legend><div class="assessment-options">`;
+
         assessment.options.forEach(option => {
             optionsHTML += `
-                <label style="display: flex; align-items: center; margin: 5px 0;">
+                <label class="assessment-option">
                     <input type="radio" name="q${index}" value="${option.value}" required>
-                    <span style="margin-left: 10px;">${option.label}</span>
+                    <span>${option.label}</span>
                 </label>
             `;
         });
 
-        questionDiv.innerHTML = optionsHTML;
-        questionsDiv.appendChild(questionDiv);
+        optionsHTML += '</div>';
+
+        questionFieldset.innerHTML = optionsHTML;
+        questionsDiv.appendChild(questionFieldset);
     });
 
     // Update form submission
@@ -203,6 +211,8 @@ function closeAssessmentModal() {
 }
 
 async function loadAssessmentHistory() {
+    if (!isAuthenticated() || !isStudent()) return;
+
     try {
         const assessments = await api.getAssessmentHistory();
         const tbody = document.getElementById('assessmentHistoryBody');

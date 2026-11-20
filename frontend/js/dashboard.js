@@ -166,6 +166,95 @@ async function loadAdminDashboard() {
     }
 }
 
+async function loadAdminUsers() {
+    if (!isAdmin()) return;
+
+    const tableBody = document.getElementById('userAccountsBody');
+    const message = document.getElementById('usersMessage');
+    tableBody.innerHTML = '<tr><td colspan="6">Loading accounts…</td></tr>';
+    message.className = 'message';
+    message.textContent = '';
+
+    try {
+        const users = await api.getAdminUsers();
+        const activeCount = users.filter(user => user.is_active).length;
+        document.getElementById('userAccountCount').textContent = `${users.length} account${users.length === 1 ? '' : 's'}`;
+        document.getElementById('activeAccountCount').textContent = `${activeCount} active`;
+        tableBody.innerHTML = '';
+
+        if (!users.length) {
+            tableBody.innerHTML = '<tr><td colspan="6">No user accounts found.</td></tr>';
+            return;
+        }
+
+        users.forEach(user => {
+            const row = document.createElement('tr');
+            const values = [
+                `${user.first_name || ''} ${user.last_name || ''}`.trim() || '—',
+                user.username,
+                user.email
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            const roleCell = document.createElement('td');
+            const roleBadge = document.createElement('span');
+            roleBadge.className = 'role-badge';
+            roleBadge.textContent = user.role;
+            roleCell.appendChild(roleBadge);
+            row.appendChild(roleCell);
+
+            const statusCell = document.createElement('td');
+            const statusBadge = document.createElement('span');
+            statusBadge.className = `account-status ${user.is_active ? 'active' : 'inactive'}`;
+            statusBadge.textContent = user.is_active ? 'Active' : 'Inactive';
+            statusCell.appendChild(statusBadge);
+            row.appendChild(statusCell);
+
+            const actionCell = document.createElement('td');
+            const actionButton = document.createElement('button');
+            actionButton.type = 'button';
+            actionButton.className = `btn account-status-button ${user.is_active ? 'deactivate' : 'activate'}`;
+            actionButton.textContent = user.is_active ? 'Deactivate' : 'Activate';
+            actionButton.disabled = user.is_current && user.is_active;
+            if (actionButton.disabled) {
+                actionButton.title = 'You cannot deactivate your own account';
+            } else {
+                actionButton.addEventListener('click', () => changeUserStatus(user, !user.is_active));
+            }
+            actionCell.appendChild(actionButton);
+            row.appendChild(actionCell);
+            tableBody.appendChild(row);
+        });
+    } catch (error) {
+        tableBody.innerHTML = '<tr><td colspan="6">Unable to load user accounts.</td></tr>';
+        message.className = 'message error';
+        message.textContent = error.message;
+    }
+}
+
+async function changeUserStatus(user, isActive) {
+    const action = isActive ? 'activate' : 'deactivate';
+    if (!confirm(`Are you sure you want to ${action} ${user.username}'s account?`)) return;
+
+    const message = document.getElementById('usersMessage');
+    try {
+        message.className = 'message info';
+        message.textContent = `${isActive ? 'Activating' : 'Deactivating'} ${user.username}…`;
+        const result = await api.updateUserStatus(user.id, isActive);
+        await loadAdminUsers();
+        message.className = 'message success';
+        message.textContent = result.message;
+    } catch (error) {
+        message.className = 'message error';
+        message.textContent = error.message;
+    }
+}
+
 async function generateReport(reportType) {
     try {
         const report = await api.generateReport(reportType);

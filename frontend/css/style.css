@@ -81,8 +81,8 @@ body.auth-mode .main-content { width: 100%; max-width: none; padding: 0; }
 .field-group { display: flex; flex-direction: column; gap: 7px; }
 .name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 label { color: var(--text-primary); font-size: .88rem; font-weight: 720; }
-.form-group input, .form-group select, .profile-form input, .chat-form input { width: 100%; min-height: 48px; padding: 11px 14px; color: var(--text-primary); background: var(--surface-inset); border: 1px solid transparent; border-radius: 12px; box-shadow: var(--shadow-inset); transition: 150ms ease; }
-.form-group input:focus, .form-group select:focus, .profile-form input:focus, .chat-form input:focus { border-color: rgba(37,107,120,.42); box-shadow: var(--shadow-inset), var(--focus-ring); outline: 0; }
+.form-group input:not([type="radio"]):not([type="checkbox"]), .form-group select, .profile-form input, .chat-form input { width: 100%; min-height: 48px; padding: 11px 14px; color: var(--text-primary); background: var(--surface-inset); border: 1px solid transparent; border-radius: 12px; box-shadow: var(--shadow-inset); transition: 150ms ease; }
+.form-group input:not([type="radio"]):not([type="checkbox"]):focus, .form-group select:focus, .profile-form input:focus, .chat-form input:focus { border-color: rgba(37,107,120,.42); box-shadow: var(--shadow-inset), var(--focus-ring); outline: 0; }
 .form-group input:disabled, .profile-form input:disabled { color: #70828a; cursor: not-allowed; }
 .password-field { position: relative; }
 .password-field input { padding-right: 50px; }
@@ -107,7 +107,7 @@ label { color: var(--text-primary); font-size: .88rem; font-weight: 720; }
 .card, .dashboard-card, .assessment-card, .assessment-history, .profile-form, .chatbot-container { background: rgba(232,238,244,.94); border: 1px solid rgba(255,255,255,.76); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
 .dashboard-card, .assessment-card, .profile-form, .assessment-history { padding: 24px; }
 .dashboard-card h3, .assessment-card h3, .assessment-history h3 { margin-bottom: 12px; color: var(--primary-strong); }
-.dashboard-container > h1, .assessments-container > h1, .profile-container > h1 { margin-bottom: 8px; font: 500 clamp(2rem,4vw,3rem) Georgia,"Times New Roman",serif; letter-spacing: -.035em; }
+.dashboard-container > h1, .assessments-container > h1, .profile-container > h1, .users-container h1 { margin-bottom: 8px; font: 500 clamp(2rem,4vw,3rem) Georgia,"Times New Roman",serif; letter-spacing: -.035em; }
 .page-subtitle { max-width: 76ch; margin: 0 0 32px; color: var(--text-secondary); text-align: left; }
 .assessment-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; margin-bottom: 30px; }
 .assessment-card { display: flex; flex-direction: column; min-height: 220px; }
@@ -126,6 +126,40 @@ label { color: var(--text-primary); font-size: .88rem; font-weight: 720; }
 .status-indicator.severe { color: var(--danger-color); background: #f4dadd; }
 .status-indicator.not_assessed { color: var(--text-secondary); background: var(--surface-inset); }
 .assessment-result { margin-top: 24px; padding: 18px; background: var(--surface-inset); border-radius: 14px; box-shadow: var(--shadow-inset); }
+.assessment-result:empty { display: none; }
+
+.assessment-modal-content { width: min(860px,100%); }
+.assessment-modal-content > .close-button { position: sticky; z-index: 2; top: 0; float: right; }
+#assessmentQuestions > .modal-intro { margin: 0 54px 22px 0; font-size: .92rem; }
+.assessment-question { margin: 0 0 20px; padding: 20px; background: rgba(244,247,250,.58); border: 1px solid rgba(255,255,255,.8); border-radius: 16px; box-shadow: 4px 4px 12px rgba(137,153,166,.18), -4px -4px 12px rgba(255,255,255,.6); }
+.assessment-question legend { width: 100%; padding: 0 0 14px; color: var(--text-primary); font-size: .98rem; font-weight: 760; line-height: 1.45; }
+.question-number { display: inline-grid; width: 28px; height: 28px; margin-right: 9px; color: #fff; background: var(--primary-color); border-radius: 9px; font-size: .82rem; place-items: center; }
+.assessment-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.assessment-option { display: flex; align-items: center; gap: 11px; min-height: 48px; padding: 11px 13px; background: var(--surface); border: 1px solid rgba(71,96,110,.12); border-radius: 12px; box-shadow: 3px 3px 8px rgba(137,153,166,.2), -3px -3px 8px rgba(255,255,255,.68); cursor: pointer; font-size: .9rem; font-weight: 650; line-height: 1.35; transition: 150ms ease; }
+.assessment-option:hover { color: var(--primary-strong); border-color: rgba(37,107,120,.28); transform: translateY(-1px); }
+.assessment-option:has(input:checked) { color: var(--primary-strong); background: #d8e9eb; border-color: rgba(37,107,120,.46); box-shadow: inset 3px 3px 7px rgba(137,153,166,.22), inset -3px -3px 7px rgba(255,255,255,.64); }
+.assessment-option input[type="radio"] { flex: 0 0 auto; width: 19px; height: 19px; margin: 0; accent-color: var(--primary-color); cursor: pointer; }
+.assessment-option input[type="radio"]:focus-visible { outline: 3px solid rgba(37,107,120,.25); outline-offset: 3px; }
+.assessment-submit { margin-top: 6px; }
+
+.page-heading-row { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 26px; }
+.page-heading-row .page-subtitle { margin-bottom: 0; }
+.refresh-users-button { flex: 0 0 auto; margin: 0 0 4px; }
+.user-table-card { overflow: hidden; background: rgba(232,238,244,.94); border: 1px solid rgba(255,255,255,.76); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); }
+.user-table-summary { display: flex; justify-content: space-between; gap: 16px; padding: 18px 22px 0; color: var(--text-secondary); }
+.user-table-summary strong { color: var(--primary-strong); }
+.table-scroll { overflow-x: auto; padding: 0 8px 12px; }
+.user-accounts-table { min-width: 820px; }
+.role-badge, .account-status { display: inline-flex; align-items: center; min-height: 28px; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 780; text-transform: capitalize; }
+.role-badge { color: #415b83; background: #dce4f2; }
+.account-status::before { width: 7px; height: 7px; margin-right: 7px; background: currentColor; border-radius: 50%; content: ""; }
+.account-status.active { color: #126744; background: #d9f0e5; }
+.account-status.inactive { color: #8d2531; background: #f8dfe3; }
+.account-status-button { min-height: 38px; padding: 8px 12px; font-size: .82rem; }
+.account-status-button.activate { color: #0d6543; background: #d9f0e5; }
+.account-status-button.deactivate { color: #8d2531; background: #f8dfe3; }
+.account-status-button:disabled { cursor: not-allowed; opacity: .45; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 .modal { position: fixed; z-index: 1000; inset: 0; display: none; overflow-y: auto; padding: 40px 20px; background: rgba(22,45,55,.46); backdrop-filter: blur(8px); }
 .modal-content { position: relative; width: min(760px,100%); max-height: calc(100vh - 80px); margin: auto; padding: 28px; overflow-y: auto; background: var(--surface); border: 1px solid rgba(255,255,255,.8); border-radius: var(--radius-xl); box-shadow: var(--shadow-raised); }
@@ -163,5 +197,9 @@ li:last-child { border-bottom: 0; }
     .assessment-history { overflow-x: auto; }
     .modal { padding: 16px 10px; }
     .modal-content { max-height: calc(100vh - 32px); padding: 20px; border-radius: 20px; }
+    .assessment-options { grid-template-columns: 1fr; }
+    .assessment-question { padding: 16px; }
+    .page-heading-row { align-items: stretch; flex-direction: column; gap: 12px; }
+    .refresh-users-button { align-self: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mental Health Support System</title>
-    <link rel="stylesheet" href="/static/css/style.css?v=2.0.0">
-    <link rel="stylesheet" href="/static/css/dashboard.css?v=2.0.0">
-    <link rel="stylesheet" href="/static/css/chatbot.css?v=2.0.0">
+    <link rel="stylesheet" href="/static/css/style.css?v=2.1.0">
+    <link rel="stylesheet" href="/static/css/dashboard.css?v=2.1.0">
+    <link rel="stylesheet" href="/static/css/chatbot.css?v=2.1.0">
 </head>
 <body class="auth-mode">
     <div class="app-container">
@@ -20,7 +20,8 @@
                 <ul class="nav-menu" id="navMenu">
                     <li><a href="#" onclick="showPage('dashboard')">Dashboard</a></li>
                     <li><a href="#" onclick="showPage('chatbot')">Chat Support</a></li>
-                    <li><a href="#" onclick="showPage('assessments')">Assessments</a></li>
+                    <li id="assessmentsNavItem"><a href="#" onclick="showPage('assessments')">Assessments</a></li>
+                    <li id="usersNavItem" hidden><a href="#" onclick="showPage('users')">User Accounts</a></li>
                     <li><a href="#" onclick="showPage('profile')">Profile</a></li>
                     <li><a href="#" onclick="logout()">Logout</a></li>
                 </ul>
@@ -199,6 +200,44 @@
                 </div>
             </div>
 
+            <!-- Administrator User Accounts Page -->
+            <div id="usersPage" class="page">
+                <div class="users-container">
+                    <div class="page-heading-row">
+                        <div>
+                            <span class="eyebrow">Administrator access</span>
+                            <h1>User Accounts</h1>
+                            <p class="page-subtitle">View all registered users and control whether each account can sign in.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary refresh-users-button" onclick="loadAdminUsers()">Refresh accounts</button>
+                    </div>
+                    <div id="usersMessage" class="message" role="status" aria-live="polite"></div>
+                    <div class="user-table-card">
+                        <div class="user-table-summary">
+                            <strong id="userAccountCount">0 accounts</strong>
+                            <span id="activeAccountCount">0 active</span>
+                        </div>
+                        <div class="table-scroll">
+                            <table class="user-accounts-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Username</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Status</th>
+                                        <th><span class="sr-only">Account action</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="userAccountsBody">
+                                    <tr><td colspan="6">Loading accounts…</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <!-- Chatbot Page -->
             <div id="chatbotPage" class="page">
                 <div class="chatbot-container">
@@ -277,12 +316,12 @@
 
             <!-- Assessment Modal -->
             <div id="assessmentModal" class="modal" style="display: none;" aria-hidden="true">
-                <div class="modal-content">
-                    <span class="close" onclick="closeAssessmentModal()">&times;</span>
+                <div class="modal-content assessment-modal-content" role="dialog" aria-modal="true" aria-labelledby="assessmentTitle">
+                    <button type="button" class="close-button" onclick="closeAssessmentModal()" aria-label="Close assessment">&times;</button>
                     <h2 id="assessmentTitle"></h2>
                     <form id="assessmentForm">
                         <div id="assessmentQuestions"></div>
-                        <button type="submit" class="btn btn-primary">Submit Assessment</button>
+                        <button type="submit" class="btn btn-primary assessment-submit">Submit Assessment</button>
                     </form>
                     <div id="assessmentResult" class="assessment-result"></div>
                 </div>
@@ -367,12 +406,12 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/config.js?v=2.0.0"></script>
-    <script src="/static/js/api.js?v=2.0.0"></script>
-    <script src="/static/js/auth.js?v=2.0.0"></script>
-    <script src="/static/js/dashboard.js?v=2.0.0"></script>
-    <script src="/static/js/chatbot.js?v=2.0.0"></script>
-    <script src="/static/js/assessments.js?v=2.0.0"></script>
-    <script src="/static/js/ui.js?v=2.0.0"></script>
+    <script src="/static/js/config.js?v=2.1.0"></script>
+    <script src="/static/js/api.js?v=2.1.0"></script>
+    <script src="/static/js/auth.js?v=2.1.0"></script>
+    <script src="/static/js/dashboard.js?v=2.1.0"></script>
+    <script src="/static/js/chatbot.js?v=2.1.0"></script>
+    <script src="/static/js/assessments.js?v=2.1.0"></script>
+    <script src="/static/js/ui.js?v=2.1.0"></script>
 </body>
 </html>

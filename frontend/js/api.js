@@ -208,6 +208,17 @@ class ApiService {
         return this.fetch(`/admin/reports?report_type=${reportType}`);
     }
 
+    async getAdminUsers() {
+        return this.fetch('/admin/users');
+    }
+
+    async updateUserStatus(userId, isActive) {
+        return this.fetch(`/admin/users/${userId}/status`, {
+            method: 'PUT',
+            body: JSON.stringify({ is_active: isActive })
+        });
+    }
+
     // Health check
     async healthCheck() {
         return this.fetch('/health');

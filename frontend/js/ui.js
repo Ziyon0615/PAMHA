@@ -9,10 +9,10 @@ document.addEventListener('DOMContentLoaded', () => {
 function initializeUI() {
     // Setup page navigation
     setupSidebarListeners();
+    updateRoleNavigation();
     
     // Initialize modules
     initializeChatbot();
-    loadAssessmentHistory();
 }
 
 function setupSidebarListeners() {
@@ -20,6 +20,16 @@ function setupSidebarListeners() {
 }
 
 function showPage(pageName) {
+    const role = getCurrentUserRole();
+    if (pageName === 'assessments' && role !== 'student') {
+        pageName = 'dashboard';
+    }
+    if (pageName === 'users' && role !== 'admin') {
+        pageName = 'dashboard';
+    }
+
+    updateRoleNavigation();
+
     // Hide all pages
     const pages = document.querySelectorAll('.page');
     pages.forEach(page => {
@@ -41,11 +51,22 @@ function showPage(pageName) {
             loadProfile();
         } else if (pageName === 'assessments') {
             loadAssessmentHistory();
+        } else if (pageName === 'users') {
+            loadAdminUsers();
         }
     } else {
         console.error(`Page not found: ${pageName}Page`);
         showPage('dashboard');
     }
+}
+
+function updateRoleNavigation() {
+    const role = getCurrentUserRole();
+    const assessmentsItem = document.getElementById('assessmentsNavItem');
+    const usersItem = document.getElementById('usersNavItem');
+
+    if (assessmentsItem) assessmentsItem.hidden = role !== 'student';
+    if (usersItem) usersItem.hidden = role !== 'admin';
 }
 
 async function loadProfile() {
