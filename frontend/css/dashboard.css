@@ -1,0 +1,19 @@
+.dashboard-container { animation: fade-in 220ms ease-out; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; margin-top: 30px; }
+.dashboard-card { min-height: 190px; transition: 160ms ease; }
+.dashboard-card:hover { transform: translateY(-3px); box-shadow: 10px 10px 22px rgba(137,153,166,.36), -10px -10px 22px rgba(255,255,255,.8); }
+.dashboard-card p { margin-bottom: 10px; color: var(--text-secondary); }
+.dashboard-card strong { color: var(--primary-strong); }
+#statusText { color: var(--text-primary); font-size: 1.05rem; text-align: center; }
+#latestAssessment { margin-top: 12px; padding: 16px; background: var(--surface-inset); border-radius: 14px; box-shadow: var(--shadow-inset); }
+#recommendationsList li { position: relative; padding: 9px 0 9px 24px; color: var(--text-secondary); }
+#recommendationsList li::before { position: absolute; left: 2px; color: var(--success-color); content: "✓"; font-weight: 800; }
+#studentsList li, #sessionsList li, #highRiskList li, #adminAssessmentsList li, #adminSessionsList li { margin-bottom: 9px; padding: 12px; background: var(--surface-inset); border: 0; border-radius: 12px; box-shadow: var(--shadow-inset); }
+#highRiskList li { color: #7d2933; background: #f1dde0; }
+#totalStudents, #atRiskStudents { color: var(--primary-strong); font-size: 1.7rem; }
+.alert { margin-bottom: 14px; padding: 14px; border-radius: 12px; }
+.alert-info { color: #245c77; background: #dcecf4; }
+.alert-warning { color: #85500d; background: #f4e6c9; }
+.alert-danger { color: #8d2531; background: #f8dfe3; }
+.alert-success { color: #0d6543; background: #d9f0e5; }
+@media (max-width: 760px) { .dashboard-grid { grid-template-columns: 1fr; gap: 18px; } }

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health Support System</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <link rel="stylesheet" href="/static/css/chatbot.css">
+</head>
+<body class="auth-mode">
+    <div class="app-container">
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <div class="navbar-container">
+                <div class="navbar-logo">
+                    <span class="brand-mark" aria-hidden="true">B</span>
+                    <span>Barrameda Wellness</span>
+                </div>
+                <ul class="nav-menu" id="navMenu">
+                    <li><a href="#" onclick="showPage('dashboard')">Dashboard</a></li>
+                    <li><a href="#" onclick="showPage('chatbot')">Chat Support</a></li>
+                    <li><a href="#" onclick="showPage('assessments')">Assessments</a></li>
+                    <li><a href="#" onclick="showPage('profile')">Profile</a></li>
+                    <li><a href="#" onclick="logout()">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Login Page -->
+            <div id="loginPage" class="page active">
+                <div class="login-container">
+                    <div class="auth-shell">
+                        <section class="auth-intro" aria-labelledby="welcomeHeading">
+                            <span class="eyebrow">Student wellness platform</span>
+                            <h1 id="welcomeHeading">A calmer space to check in and reach out.</h1>
+                            <p>Complete confidential wellbeing screeners, connect with guidance personnel, and view supportive recommendations in one secure place.</p>
+                            <div class="trust-list" aria-label="Platform features">
+                                <span>Private by design</span>
+                                <span>Human-reviewed safety alerts</span>
+                                <span>Supportive, not diagnostic</span>
+                            </div>
+                        </section>
+
+                        <div class="login-box">
+                            <div class="login-heading">
+                                <span class="brand-mark brand-mark-large" aria-hidden="true">B</span>
+                                <div>
+                                    <h2>Welcome</h2>
+                                    <p>Sign in or create your student account.</p>
+                                </div>
+                            </div>
+
+                            <div class="login-tabs" role="tablist" aria-label="Account access">
+                                <button type="button" class="tab-button active" role="tab" aria-selected="true" onclick="switchTab('login')">Sign in</button>
+                                <button type="button" class="tab-button" role="tab" aria-selected="false" onclick="switchTab('register')">Register</button>
+                            </div>
+
+                            <!-- Login Form -->
+                            <form id="loginForm" class="form-group" novalidate>
+                                <div class="field-group">
+                                    <label for="loginUsername">Username</label>
+                                    <input type="text" id="loginUsername" name="username" placeholder="Enter your username" minlength="3" maxlength="30" autocomplete="username" required>
+                                </div>
+                                <div class="field-group">
+                                    <label for="loginPassword">Password</label>
+                                    <div class="password-field">
+                                        <input type="password" id="loginPassword" name="password" placeholder="Enter your password" maxlength="128" autocomplete="current-password" required>
+                                        <button type="button" class="password-toggle" data-target="loginPassword" aria-label="Show password" aria-pressed="false">
+                                            <span class="eye-icon" aria-hidden="true"></span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Sign in securely</button>
+                            </form>
+
+                            <!-- Register Form -->
+                            <form id="registerForm" class="form-group" style="display: none;" novalidate>
+                                <div class="field-group">
+                                    <label for="regUsername">Username</label>
+                                    <input type="text" id="regUsername" name="username" placeholder="3-30 letters, numbers, . _ or -" minlength="3" maxlength="30" pattern="[A-Za-z0-9_.-]{3,30}" autocomplete="username" required>
+                                </div>
+                                <div class="field-group">
+                                    <label for="regEmail">School email</label>
+                                    <input type="email" id="regEmail" name="email" placeholder="name@example.edu" maxlength="254" autocomplete="email" required>
+                                </div>
+                                <div class="name-grid">
+                                    <div class="field-group">
+                                        <label for="regFirstName">First name</label>
+                                        <input type="text" id="regFirstName" name="first_name" minlength="2" maxlength="50" autocomplete="given-name" required>
+                                    </div>
+                                    <div class="field-group">
+                                        <label for="regLastName">Last name</label>
+                                        <input type="text" id="regLastName" name="last_name" minlength="2" maxlength="50" autocomplete="family-name" required>
+                                    </div>
+                                </div>
+                                <div class="field-group">
+                                    <label for="regPassword">Password</label>
+                                    <div class="password-field">
+                                        <input type="password" id="regPassword" name="password" placeholder="Create a strong password" minlength="8" maxlength="128" autocomplete="new-password" required>
+                                        <button type="button" class="password-toggle" data-target="regPassword" aria-label="Show password" aria-pressed="false">
+                                            <span class="eye-icon" aria-hidden="true"></span>
+                                        </button>
+                                    </div>
+                                    <p class="field-help">Use at least 8 characters with uppercase, lowercase, and a number.</p>
+                                </div>
+                                <input type="hidden" id="regRole" value="student">
+                                <div class="role-note">Student registration · Counselor and administrator accounts are provisioned by the institution.</div>
+                                <button type="submit" class="btn btn-primary">Create student account</button>
+                            </form>
+
+                            <div id="loginMessage" class="message" role="status" aria-live="polite"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page">
+                <div class="dashboard-container">
+                    <h1>Welcome to Your Dashboard</h1>
+                    
+                    <!-- Student Dashboard -->
+                    <div id="studentDashboard" class="dashboard-section">
+                        <div class="dashboard-grid">
+                            <div class="dashboard-card">
+                                <h3>📊 Your Mental Health Status</h3>
+                                <div class="status-indicator" id="statusIndicator"></div>
+                                <p id="statusText"></p>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h3>📈 Latest Assessment</h3>
+                                <div id="latestAssessment"></div>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h3>💡 Quick Actions</h3>
+                                <button class="btn btn-secondary" onclick="showPage('chatbot')">Chat Now</button>
+                                <button class="btn btn-secondary" onclick="showPage('assessments')">Take Assessment</button>
+                                <button class="btn btn-secondary" onclick="scheduleSession()">Schedule Session</button>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h3>📚 Recommendations</h3>
+                                <ul id="recommendationsList"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Counselor Dashboard -->
+                    <div id="counselorDashboard" class="dashboard-section" style="display: none;">
+                        <div class="dashboard-grid">
+                            <div class="dashboard-card">
+                                <h3>👥 Assigned Students</h3>
+                                <ul id="studentsList"></ul>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h3>📅 Scheduled Sessions</h3>
+                                <ul id="sessionsList"></ul>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h3>⚠️ High-Risk Students</h3>
+                                <ul id="highRiskList"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Dashboard -->
+                    <div id="adminDashboard" class="dashboard-section" style="display: none;">
+                        <div class="dashboard-grid">
+                            <div class="dashboard-card">
+                                <h3>📊 System Statistics</h3>
+                                <p>Total Students: <strong id="totalStudents">0</strong></p>
+                                <p>At-Risk Students: <strong id="atRiskStudents">0</strong></p>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h3>📋 Recent Assessments</h3>
+                                <ul id="adminAssessmentsList"></ul>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h3>📅 Upcoming Sessions</h3>
+                                <ul id="adminSessionsList"></ul>
+                            </div>
+
+                            <div class="dashboard-card">
+                                <h3>📈 Generate Reports</h3>
+                                <button class="btn btn-secondary" onclick="generateReport('mental_health_overview')">Mental Health Overview</button>
+                                <button class="btn btn-secondary" onclick="generateReport('counselor_workload')">Counselor Workload</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chatbot Page -->
+            <div id="chatbotPage" class="page">
+                <div class="chatbot-container">
+                    <div class="chat-header">
+                        <h2>💬 Mental Health Chat Support</h2>
+                        <p>Chat with our AI companion for mental wellness</p>
+                    </div>
+
+                    <div class="chat-area">
+                        <div id="chatMessages" class="chat-messages"></div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <form id="chatForm" class="chat-form">
+                            <input 
+                                type="text" 
+                                id="chatInput" 
+                                placeholder="Share how you're feeling..." 
+                                required
+                            >
+                            <button type="submit" class="btn btn-primary">Send</button>
+                        </form>
+                    </div>
+
+                    <div id="chatStatus" class="chat-status"></div>
+                </div>
+            </div>
+
+            <!-- Assessments Page -->
+            <div id="assessmentsPage" class="page">
+                <div class="assessments-container">
+                    <h1>Mental Health Assessments</h1>
+                    <p class="subtitle page-subtitle">Validated screeners can highlight concerns, but they do not provide a diagnosis. A qualified professional should interpret concerning results.</p>
+
+                    <div class="assessment-grid">
+                        <!-- PHQ-9 Assessment -->
+                        <div class="assessment-card">
+                            <h3>PHQ-9: Depression Screening</h3>
+                            <p>9-question assessment for depression screening</p>
+                            <button class="btn btn-primary" onclick="startAssessment('phq-9')">Start Assessment</button>
+                        </div>
+
+                        <!-- GAD-7 Assessment -->
+                        <div class="assessment-card">
+                            <h3>GAD-7: Anxiety Screening</h3>
+                            <p>7-question assessment for anxiety disorders</p>
+                            <button class="btn btn-primary" onclick="startAssessment('gad-7')">Start Assessment</button>
+                        </div>
+
+                        <!-- DASS-21 Assessment -->
+                        <div class="assessment-card">
+                            <h3>DASS-21: Stress Assessment</h3>
+                            <p>21-question assessment for depression, anxiety, and stress</p>
+                            <button class="btn btn-primary" onclick="startAssessment('dass-21')">Start Assessment</button>
+                        </div>
+                    </div>
+
+                    <!-- Assessment History -->
+                    <div class="assessment-history">
+                        <h3>📜 Assessment History</h3>
+                        <table id="assessmentHistory">
+                            <thead>
+                                <tr>
+                                    <th>Assessment</th>
+                                    <th>Score</th>
+                                    <th>Risk Level</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="assessmentHistoryBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assessment Modal -->
+            <div id="assessmentModal" class="modal" style="display: none;" aria-hidden="true">
+                <div class="modal-content">
+                    <span class="close" onclick="closeAssessmentModal()">&times;</span>
+                    <h2 id="assessmentTitle"></h2>
+                    <form id="assessmentForm">
+                        <div id="assessmentQuestions"></div>
+                        <button type="submit" class="btn btn-primary">Submit Assessment</button>
+                    </form>
+                    <div id="assessmentResult" class="assessment-result"></div>
+                </div>
+            </div>
+
+            <!-- Profile Page -->
+            <div id="profilePage" class="page">
+                <div class="profile-container">
+                    <h1>User Profile</h1>
+
+                    <div class="profile-form">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="profileUsername" disabled>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="profileEmail" disabled>
+                        </div>
+
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="profileFirstName">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="profileLastName">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Role</label>
+                            <input type="text" id="profileRole" disabled>
+                        </div>
+
+                        <button class="btn btn-primary" onclick="updateProfile()">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Counseling Session Modal -->
+            <div id="sessionModal" class="modal" style="display: none;" aria-hidden="true">
+                <div class="modal-content modal-content-small" role="dialog" aria-modal="true" aria-labelledby="sessionModalTitle">
+                    <button type="button" class="close-button" onclick="closeSessionModal()" aria-label="Close session form">&times;</button>
+                    <span class="eyebrow">Guidance support</span>
+                    <h2 id="sessionModalTitle">Request a counseling session</h2>
+                    <p class="modal-intro">Choose an available counselor and your preferred schedule.</p>
+                    <form id="sessionForm" class="form-group">
+                        <div class="field-group">
+                            <label for="sessionCounselor">Counselor</label>
+                            <select id="sessionCounselor" required></select>
+                        </div>
+                        <div class="field-group">
+                            <label for="sessionDate">Preferred date and time</label>
+                            <input type="datetime-local" id="sessionDate" required>
+                        </div>
+                        <div class="field-group">
+                            <label for="sessionDuration">Duration</label>
+                            <select id="sessionDuration" required>
+                                <option value="30">30 minutes</option>
+                                <option value="45">45 minutes</option>
+                                <option value="60">60 minutes</option>
+                                <option value="90">90 minutes</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Request session</button>
+                        <div id="sessionMessage" class="message" role="status" aria-live="polite"></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Report Modal -->
+            <div id="reportModal" class="modal" style="display: none;" aria-hidden="true">
+                <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+                    <button type="button" class="close-button" onclick="closeReportModal()" aria-label="Close report">&times;</button>
+                    <h2 id="reportModalTitle">System report</h2>
+                    <div id="reportContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/chatbot.js"></script>
+    <script src="/static/js/assessments.js"></script>
+    <script src="/static/js/ui.js"></script>
+</body>
+</html>
