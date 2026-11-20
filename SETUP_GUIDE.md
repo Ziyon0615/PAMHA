@@ -164,35 +164,21 @@ python backend/app/models/database.py
 
 ### 2. Create Test Users
 
-#### Via API:
-Use `http://localhost:8000/docs` and try the `/auth/register` endpoint
+#### Student registration
+Students can register through the public form. Public counselor and administrator registration is intentionally disabled.
 
-#### Manual (SQL):
-```bash
-sqlite3 mental_health.db
-# Use INSERT statements to add users
+#### Administrator or counselor provisioning
+From the project folder, run the provisioning command and enter a strong password when prompted:
+
+```powershell
+.\backend\venv\Scripts\python.exe backend\provision_user.py --role admin --username admin --email admin@example.edu --first-name System --last-name Administrator
 ```
 
-### 3. Test Account Credentials
-
-**Student:**
-- Username: `student_test`
-- Password: `password123`
-- Role: student
-
-**Counselor:**
-- Username: `counselor_test`
-- Password: `password123`
-- Role: counselor
-
-**Admin:**
-- Username: `admin_test`
-- Password: `password123`
-- Role: admin
+Change `--role admin` to `--role counselor` when creating a counselor account. The project does not ship with shared default credentials.
 
 ### 4. Verify Installation
-1. Start both backend and frontend
-2. Navigate to http://localhost:8080/public/index.html
+1. Start the application with `start.bat`
+2. Navigate to http://localhost:8000
 3. Click Register and create a test account
 4. Login and explore the dashboard
 5. Try the chatbot by clicking "Chat Support"

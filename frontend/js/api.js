@@ -43,8 +43,10 @@ class ApiService {
         try {
             const response = await fetch(url, config);
             
-            // Handle 401 Unauthorized
-            if (response.status === 401) {
+            // A 401 from a protected endpoint means an existing session is no
+            // longer valid. A 401 from login simply means the supplied
+            // credentials were rejected and should keep the server's message.
+            if (response.status === 401 && endpoint !== '/auth/login') {
                 this.clearAuth();
                 if (typeof showPage === 'function') {
                     showPage('login');
@@ -52,6 +54,10 @@ class ApiService {
                     window.location.hash = '#login';
                 }
                 throw new Error('Session expired. Please login again.');
+            }
+
+            if (response.status === 401 && endpoint === '/auth/login') {
+                this.clearAuth();
             }
 
             if (!response.ok) {

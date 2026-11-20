@@ -108,6 +108,14 @@ It checks registration and login validation, all three assessments, chatbot safe
 - Counselor and administrator accounts must be provisioned institutionally; they cannot be self-selected on the public registration form.
 - Passwords require at least 8 characters with uppercase, lowercase, and a number.
 
+Create an administrator from the project folder. The password is requested securely and is not placed in shell history:
+
+```powershell
+.\backend\venv\Scripts\python.exe backend\provision_user.py --role admin --username admin --email admin@example.edu --first-name System --last-name Administrator
+```
+
+Use the same command with `--role counselor` to create a counselor. For a hosted environment, `--password-env VARIABLE_NAME` can read the password from a protected environment variable.
+
 ## 📊 Available Assessments
 
 ### PHQ-9: Depression Screening
