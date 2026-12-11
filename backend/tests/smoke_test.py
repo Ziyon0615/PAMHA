@@ -118,7 +118,7 @@ def main() -> int:
             expect(request(base_url, "GET", "/api/health")[0] == 200, "health endpoint")
             with urllib.request.urlopen(base_url + "/", timeout=10) as response:
                 homepage = response.read().decode("utf-8")
-            expect("Student Wellness" in homepage, "redesigned frontend served")
+            expect("Student wellness Platform" in homepage, "redesigned frontend served")
 
             seed_privileged_users(database_path)
 
